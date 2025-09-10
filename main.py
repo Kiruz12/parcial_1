@@ -5,7 +5,7 @@ from datetime import datetime
 # Clases para lista enlazada
 class NodoVenta:
     def __init__(self, datos):
-        self.datos = datos  # [id, producto, cantidad, precio_unitario, fecha]
+        self.datos = datos  # [nombre]
         self.siguiente = None
 
 class ListaEnlazadaVentas:
@@ -112,23 +112,23 @@ class ListaEnlazadaVentas:
 
 class SistemaVentas:
     def __init__(self):
-        self.archivo_csv = "info.csv"
+        self.archivo_csv = "libros.csv"
         self.lista_ventas = ListaEnlazadaVentas()
         self.inicializar_archivo()
         self.cargar_datos()
     
     def inicializar_archivo(self):
         if not os.path.exists(self.archivo_csv):
-            with open(self.archivo_csv, 'w', newline='', encoding='utf-8') as file:
+            with open("usuarios.csv", 'r', newline='', encoding='utf-8') as file:
                 writer = csv.writer(file)
-                writer.writerow(['id', 'producto', 'cantidad', 'precio_unitario', 'fecha'])
+                writer.writerow(['titulo', 'autor', 'anio', 'stock'])
+                
     
     def cargar_datos(self):
         try:
-            with open(self.archivo_csv, 'r', encoding='utf-8') as file:
+            with open("usuarios.csv", 'w', encoding='utf-8') as file:
                 reader = csv.reader(file)
-                
-                # Saltar cabecera si existe
+
                 try:
                     header = next(reader)
                 except StopIteration:
@@ -137,7 +137,6 @@ class SistemaVentas:
                 
                 for row in reader:
                     if row and len(row) >= 4:
-                        # Asegurar que tenemos 5 columnas
                         if len(row) == 4:
                             row.append(datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
                         self.lista_ventas.agregar_venta(row)
@@ -148,9 +147,9 @@ class SistemaVentas:
     
     def guardar_datos(self):
         try:
-            with open(self.archivo_csv, 'w', newline='', encoding='utf-8') as file:
+            with open("usuarios.csv", 'w', newline='', encoding='utf-8') as file:
                 writer = csv.writer(file)
-                writer.writerow(['id', 'producto', 'cantidad', 'precio_unitario', 'fecha'])
+                writer.writerow(['id', 'nombre', 'email'])
                 
                 ventas = self.lista_ventas.obtener_todas_ventas()
                 for venta in ventas:
@@ -159,74 +158,68 @@ class SistemaVentas:
             print(f"Error al guardar datos: {e}")
     
     def crear_venta(self):
-        print("\n--- CREAR NUEVA VENTA ---")
+        print("\n--- Agregar usuario ---")
         
         # Generar ID automático
         nuevo_id = self.lista_ventas.obtener_max_id() + 1
         
-        producto = input("Producto: ").strip()
+        producto = input("Nombre: ").strip()
         if not producto:
-            print("Error: El producto no puede estar vacío.")
+            print("Error: El nombre no puede estar vacio.")
             return
         
         try:
-            cantidad = int(input("Cantidad: "))
-            precio_unitario = float(input("Precio unitario: "))
+            cantidad = str(input("Email: "))
             
-            if cantidad <= 0 or precio_unitario <= 0:
-                print("Error: La cantidad y el precio deben ser mayores a 0.")
-                return
-                
-        except ValueError:
-            print("Error: La cantidad y el precio deben ser números válidos.")
+        except TypeError:
+            print("Error: El email debe ser válido.")
             return
         
-        fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        
         nueva_venta = [
-            str(nuevo_id), producto, str(cantidad), str(precio_unitario), fecha
+            str(nuevo_id), producto, str(cantidad)
         ]
         
         self.lista_ventas.agregar_venta(nueva_venta)
         self.guardar_datos()
         
-        total_venta = cantidad * precio_unitario
-        print(f"✓ Venta creada exitosamente (ID: {nuevo_id})")
-        print(f"  Total: ${total_venta:.2f}")
+        print(f"Usuario creado exitosamente (ID: {nuevo_id})")
     
     def listar_ventas(self):
         print("\n--- LISTA DE VENTAS ---")
         
-        ventas = self.lista_ventas.obtener_todas_ventas()
-        
-        if not ventas:
-            print("No hay ventas registradas.")
-            return
+        def cargar_datos(self):
+            with open("l.csv", 'r', encoding='utf-8') as file:
+                reader = csv.reader(file)
+                
+                # Saltar cabecera si existe
+                try:
+                    header = next(reader)
+                except StopIteration:
+                    # Archivo vacío
+                    return
         
         print(f"{'ID':<5} {'Producto':<20} {'Cantidad':<10} {'Precio Unit.':<12} {'Total':<12} {'Fecha':<16}")
         print("-" * 80)
         
-        for venta in ventas:
+        for venta in venta:
             try:
                 cantidad = int(venta[2])
                 precio = float(venta[3])
                 total = cantidad * precio
-                fecha_corta = venta[4].split(' ')[0] if len(venta) > 4 else "N/A"
-                print(f"{venta[0]:<5} {venta[1]:<20} {cantidad:<10} ${precio:<11.2f} ${total:<11.2f} {fecha_corta:<16}")
+                print(f"{venta[0]:<5} {venta[1]:<20} {cantidad:<10} ${precio:<11.2f} ${total:<11.2f}")
             except ValueError:
                 print(f"{venta[0]:<5} {venta[1]:<20} Error en datos")
     
     def buscar_por_id(self):
         print("\n--- BUSCAR VENTA POR ID ---")
         
-        if self.lista_ventas.esta_vacia():
-            print("No hay ventas registradas.")
-            return
-        
         try:
-            id_buscar = input("Ingrese el ID a buscar: ").strip()
+            with open("libros.csv", 'w', encoding='utf-8') as file:
+                reader = csv.reader(file)
+        
+                id_buscar = input("Ingrese el ID a buscar: ").strip()
             
-            venta = self.lista_ventas.buscar_por_id(id_buscar)
+                venta = file.seek(id_buscar)
             if not venta:
                 print(f"No se encontró ninguna venta con ID: {id_buscar}")
                 return
@@ -248,101 +241,7 @@ class SistemaVentas:
                 print("Error: Datos de venta corruptos.")
                 
         except Exception as e:
-            print(f"Error: {e}")
-    
-    def modificar_venta(self):
-        print("\n--- MODIFICAR VENTA ---")
-        
-        if self.lista_ventas.esta_vacia():
-            print("No hay ventas registradas.")
-            return
-        
-        self.listar_ventas()
-        
-        try:
-            id_modificar = input("\nIngrese el ID de la venta a modificar: ").strip()
-            
-            venta = self.lista_ventas.buscar_por_id(id_modificar)
-            if not venta:
-                print(f"No se encontró ninguna venta con ID: {id_modificar}")
-                return
-            
-            try:
-                cantidad_actual = int(venta[2])
-                precio_actual = float(venta[3])
-                total_actual = cantidad_actual * precio_actual
-                
-                print(f"\nVenta actual: {venta[1]} - Cantidad: {cantidad_actual} - Precio: ${precio_actual:.2f} - Total: ${total_actual:.2f}")
-                
-                nuevo_producto = input("Nuevo producto (Enter para mantener actual): ").strip()
-                nueva_cantidad = None
-                nuevo_precio = None
-                
-                input_cantidad = input("Nueva cantidad (Enter para mantener actual): ").strip()
-                if input_cantidad:
-                    nueva_cantidad = int(input_cantidad)
-                    if nueva_cantidad <= 0:
-                        print("La cantidad debe ser mayor a 0")
-                        return
-                
-                input_precio = input("Nuevo precio unitario (Enter para mantener actual): ").strip()
-                if input_precio:
-                    nuevo_precio = float(input_precio)
-                    if nuevo_precio <= 0:
-                        print("El precio debe ser mayor a 0")
-                        return
-                
-                if self.lista_ventas.modificar_venta(id_modificar, nuevo_producto, nueva_cantidad, nuevo_precio):
-                    self.guardar_datos()
-                    print("✓ Venta modificada exitosamente")
-                else:
-                    print("Error al modificar la venta")
-                    
-            except ValueError:
-                print("Error: Ingrese valores numéricos válidos")
-                
-        except Exception as e:
-            print(f"Error: {e}")
-    
-    def eliminar_venta(self):
-        print("\n--- ELIMINAR VENTA ---")
-        
-        if self.lista_ventas.esta_vacia():
-            print("No hay ventas registradas.")
-            return
-        
-        self.listar_ventas()
-        
-        try:
-            id_eliminar = input("\nIngrese el ID de la venta a eliminar: ").strip()
-            
-            venta = self.lista_ventas.buscar_por_id(id_eliminar)
-            if not venta:
-                print(f"No se encontró ninguna venta con ID: {id_eliminar}")
-                return
-            
-            try:
-                cantidad = int(venta[2])
-                precio = float(venta[3])
-                total = cantidad * precio
-                
-                print(f"\nVenta a eliminar: {venta[1]} - Cantidad: {cantidad} - Precio: ${precio:.2f} - Total: ${total:.2f}")
-                
-                confirmacion = input("¿Está seguro de eliminar esta venta? (s/n): ").strip().lower()
-                if confirmacion == 's':
-                    if self.lista_ventas.eliminar_venta(id_eliminar):
-                        self.guardar_datos()
-                        print("✓ Venta eliminada exitosamente")
-                    else:
-                        print("Error al eliminar la venta")
-                else:
-                    print("Eliminación cancelada")
-                    
-            except ValueError:
-                print("Error: Datos de venta corruptos")
-                
-        except Exception as e:
-            print(f"Error: {e}")
+            print(f"Error: {e}") 
     
     def calcular_totales(self):
         print("\n--- TOTALES ---")
@@ -363,16 +262,11 @@ class SistemaVentas:
     
     def mostrar_menu(self):
         while True:
-            print("\n" + "="*50)
-            print("SISTEMA DE GESTIÓN DE VENTAS")
-            print("="*50)
-            print("1. Crear nueva venta")
-            print("2. Listar ventas")
-            print("3. Buscar por ID")
-            print("4. Modificar venta")
-            print("5. Eliminar venta")
+            print("Libreria")
+            print("1. Agregar nuevo usuario")
+            print("2. Libros ordenados por año")
+            print("3. Buscar por ID usuario que prestó")
             print("6. Calcular totales")
-            print("7. Salir")
             print("="*50)
             
             try:
@@ -385,10 +279,6 @@ class SistemaVentas:
                 elif opcion == "3":
                     self.buscar_por_id()
                 elif opcion == "4":
-                    self.modificar_venta()
-                elif opcion == "5":
-                    self.eliminar_venta()
-                elif opcion == "6":
                     self.calcular_totales()
                 elif opcion == "7":
                     print("¡Gracias por usar el sistema!")

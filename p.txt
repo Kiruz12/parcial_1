@@ -1,0 +1,185 @@
+# Create a file with some records
+with open("data.txt", "w") as file:
+    file.writelines(["John\n", "Maria\n", "Peter\n", "Lucy\n"])
+
+# Sequential search in the file
+def sequential_search_file(filename, value):
+    with open(filename, "r") as file:
+        for i, line in enumerate(file):
+            if line.strip() == value:  # Compare without extra spaces or newlines
+                return i  # Return the line number where the value was found
+    return -1  # Return -1 if the value is not found
+
+# Perform the search
+result = sequential_search_file("data.txt", "Lucy")
+if result != -1:
+    print(f"Element found at line {result + 1}")
+else:
+    print("Element not found")
+
+    def truncate_file(file_name):
+    """
+    Truncates (empties) the file content, leaving it blank.
+    """
+    with open(file_name, 'w') as file:
+        # The file is automatically emptied when opened in 'w' mode.
+        pass
+
+# Function to add transaction records to the sequential file
+def add_transaction(file_name, transaction):
+    """
+    Adds a new transaction to the file sequentially.
+    """
+    with open(file_name, 'a') as file:  # 'a' is for append mode
+        file.write(f"{transaction['id']},{transaction['date']},{transaction['amount']}\n")
+
+
+# Function to read all transactions in sequential order
+def read_transactions(file_name):
+    """
+    Reads all transactions stored in the file.
+    """
+    transactions = []
+    try:
+        with open(file_name, 'r') as file:
+            for line in file:
+                # Split each line by commas to extract the fields
+                transaction_id, date, amount = line.strip().split(',')
+                transactions.append({
+                    'id': transaction_id,
+                    'date': date,
+                    'amount': float(amount)
+                })
+    except FileNotFoundError:
+        print("The file does not exist. Please add a transaction first.")
+    return transactions
+
+
+# Main function to test sequential file organization
+def main():
+    transaction_file = "sequential_transactions.txt"
+    truncate_file(transaction_file)
+    # Add transactions to the file
+    add_transaction(transaction_file, {'id': 'T001', 'date': '2025-01-01', 'amount': 100.50})
+    add_transaction(transaction_file, {'id': 'T002', 'date': '2025-01-02', 'amount': 300.75})
+    add_transaction(transaction_file, {'id': 'T003', 'date': '2025-01-03', 'amount': 150.25})
+
+    # Read and display all transactions
+    transactions = read_transactions(transaction_file)
+    print("Transactions stored sequentially:")
+    for transaction in transactions:
+        print(transaction)
+
+
+if __name__ == "__main__":
+    main()
+
+# Create a file with records (key-value format)
+with open("data.txt", "w") as file:
+    file.writelines([
+        "1,John\n",
+        "2,Maria\n",
+        "3,Peter\n",
+        "4,Lucy\n"
+    ])
+
+# Load the file into a dictionary for direct search
+def load_file_to_dict(filename):
+    data_dict = {}
+    with open(filename, "r") as file:
+        for line in file:
+            key, value = line.strip().split(",")  # Split the line into key and value
+            data_dict[key] = value  # Store key-value pairs in the dictionary
+    return data_dict
+
+# Direct search function
+def direct_search(data_dict, key):
+    return data_dict.get(key, "Element not found") 
+
+# Load data into a dictionary
+data = load_file_to_dict("data.txt")
+
+# Perform a direct search
+key_to_search = "3"
+result = direct_search(data, key_to_search)
+print(f"Search result for key '{key_to_search}': {result}")
+
+import os
+import json
+
+# Function to write a record at a direct location
+def write_record(file_name, record):
+    """
+    Writes a record to a file at a specific position based on its unique ID.
+    """
+    # Calculate the position using the hash of the record's ID
+    record_id = record['id']
+    position = hash(record_id) % 100  # Example: position within 100 slots
+    print(position)
+
+    with open(file_name, 'r+b') as file:
+        # Seek to the calculated position
+        file.seek(position * 100)  # Assume each record is 100 bytes max
+        # Write the record as a fixed-size string
+        record_str = json.dumps(record).ljust(100)
+        print(record_str)
+        file.write(record_str.encode('utf-8'))
+
+
+# Function to read a record by ID
+def read_record(file_name, record_id):
+    """
+    Reads a record from the file based on its unique ID.
+    """
+    position = hash(record_id) % 100
+
+    with open(file_name, 'rb') as file:
+        file.seek(position * 100)
+        record_data = file.read(100).decode('utf-8').strip()
+
+        if record_data:
+            return json.loads(record_data)
+        else:
+            return None
+
+
+# Function to create a blank file for direct access
+def initialize_file(file_name, size=100):
+    """
+    Initializes a blank file with empty slots for direct access.
+    """
+    with open(file_name, 'wb') as file:
+        file.write(b'\x00' * (size * 100))  # Reserve 100 bytes per slot
+
+
+# Main function to demonstrate direct file organization
+def main():
+    file_name = "direct_access_file.dat"
+    print(hash('Alice') % 100)
+
+    initialize_file(file_name)
+
+    # Add records to the file
+    write_record(file_name, {'id': 'R001', 'name': 'Alice', 'balance': 500.75})
+    write_record(file_name, {'id': 'R002', 'name': 'Bob', 'balance': 300.50})
+    write_record(file_name, {'id': 'R003', 'name': 'Charlie', 'balance': 150.25})
+
+
+    # Retrieve and display records
+    print("Reading records directly:")
+    print(read_record(file_name, 'R002'))
+    print(read_record(file_name, 'R001'))
+    print(read_record(file_name, 'R003'))
+    #print(read_record(file_name, 'R999'))  # Non-existent record
+    print(hash('R001') % 100)
+
+if __name__ == "__main__":
+    main()
+
+
+        
+    def inicializar_archivo(self):
+        if not os.path.exists(self.archivo_csv):
+            with open("libros.csv", 'w', newline='', encoding='utf-8') as file:
+                writer = csv.writer(file)
+                writer.writerow(['titulo', 'autor', 'anio', 'stock'])
